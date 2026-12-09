@@ -1,4 +1,4 @@
-name: Deploy to AWS EC2
+name: Deploy to Oracle Cloud
 
 on:
   push:
@@ -20,30 +20,29 @@ jobs:
           cache: 'npm'
 
       - name: Install Dependencies
-        run: npm install
+        run: npm ci
 
       - name: Build Project
         run: npm run build
 
-      - name: Deploy to EC2
-        uses: appleboy/scp-action@master
+      - name: Deploy to Oracle Cloud
+        uses: appleboy/scp-action@v0.1.7
         with:
-          host: ${{ secrets.EC2_HOST }}
-          username: ${{ secrets.EC2_USERNAME }}
-          key: ${{ secrets.EC2_SSH_KEY }}
+          host: ${{ secrets.SERVER_IP }}
+          username: ${{ secrets.SERVER_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
           port: 22
           source: "dist/*"
           target: ${{ secrets.REMOTE_TARGET }}
           strip_components: 1
 
       - name: Post-deployment (Reload Nginx)
-        uses: appleboy/ssh-action@master
+        uses: appleboy/ssh-action@v1.0.3
         with:
-          host: ${{ secrets.EC2_HOST }}
-          username: ${{ secrets.EC2_USERNAME }}
-          key: ${{ secrets.EC2_SSH_KEY }}
+          host: ${{ secrets.SERVER_IP }}
+          username: ${{ secrets.SERVER_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
           port: 22
           script: |
-            # Nginx sozlamalarini yangilash
             sudo systemctl reload nginx
-            echo "Deployment successful and Nginx reloaded!"
+            echo "Deployment to Oracle Cloud successful and Nginx reloaded!"

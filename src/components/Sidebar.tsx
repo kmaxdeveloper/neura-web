@@ -14,7 +14,9 @@ import {
   Clock,
   Settings2,
   Trophy,
-  Gamepad2
+  Gamepad2,
+  BookOpen,
+  Bell
 } from 'lucide-react';
 import ThemeToggle from './ThemeToggle';
 import LanguageSwitcher from './LanguageSwitcher';
@@ -55,12 +57,15 @@ const Sidebar: React.FC<SidebarProps> = ({ onMobileClose }) => {
       { name: t('dashboard'), icon: <LayoutDashboard size={20}/>, path: '/admin/dashboard' },
       { name: t('logs'), icon: <Shield size={20}/>, path: '/admin/logs' },
       { name: "Leaderboard", icon: <Trophy size={20}/>, path: '/admin/leaderboard' },
+      { name: "Bildirishnomalar", icon: <Bell size={20}/>, path: '/admin/notifications' },
       { name: t('settings'), icon: <Settings2 size={20}/>, path: '/admin/settings' },
     ],
     [ROLES.TEACHER]: [
       { name: t('dashboard'), icon: <LayoutDashboard size={20}/>, path: '/teacher/dashboard' },
       { name: t('schedule'), icon: <CalendarRange size={20}/>, path: '/teacher/schedule' },
       { name: t('groups'), icon: <Users size={20}/>, path: '/teacher/groups' },
+      { name: "LMS", icon: <BookOpen size={20}/>, path: '/teacher/lms' },
+      { name: "Bildirishnomalar", icon: <Bell size={20}/>, path: '/teacher/notifications' },
       { name: t('mizan'), icon: <BrainCircuit size={20}/>, path: '/teacher/mizan' },
       { name: "Leaderboard", icon: <Trophy size={20}/>, path: '/teacher/leaderboard' },
     ],
@@ -68,6 +73,8 @@ const Sidebar: React.FC<SidebarProps> = ({ onMobileClose }) => {
       { name: t('profile'), icon: <UserCircle size={20}/>, path: '/student/dashboard' },
       { name: t('timetable'), icon: <Clock size={20}/>, path: '/student/timetable' },
       { name: t('attendance'), icon: <Activity size={20}/>, path: '/student/attendance' },
+      { name: "LMS", icon: <BookOpen size={20}/>, path: '/student/lms' },
+      { name: "Bildirishnomalar", icon: <Bell size={20}/>, path: '/student/notifications' },
       { name: "Leaderboard", icon: <Trophy size={20}/>, path: '/student/leaderboard' },
       { name: "Arcade", icon: <Gamepad2 size={20}/>, path: '/student/arcade' }
     ]

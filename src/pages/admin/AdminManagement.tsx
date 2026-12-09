@@ -170,8 +170,9 @@ const AdminManagement: React.FC = () => {
         data.append('id', formData.studentId);
         data.append('fullName', formData.fullName);
         data.append('groupId', formData.groupId);
+        if (formData.password) data.append('password', formData.password);
         if (selectedFile) data.append('image', selectedFile);
-        await client.post(url, data);
+        await client.post(url, data, { headers: { 'Content-Type': 'multipart/form-data' } });
       } else if (activeTab === 'topics') {
         const params = new URLSearchParams();
         params.append('title', formData.title);
