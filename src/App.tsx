@@ -85,7 +85,8 @@ function AppContent() {
               <Route path="matrix" element={<AdminMatrix />} />
               <Route path="attendance" element={<Attendance />} />
               <Route path="import" element={<AdminImport />} />
-              <Route path="management" element={<AdminManagement />} />
+              <Route path="management" element={<AdminManagement section="people" />} />
+              <Route path="structure" element={<AdminManagement section="structure" />} />
               <Route path="logs" element={<SystemLogs />} />
               <Route path="settings" element={<AdminSettings />} />
               <Route path="profile" element={<AdminProfile />} />

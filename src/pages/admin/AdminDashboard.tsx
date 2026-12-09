@@ -6,7 +6,8 @@ import {
   Activity, 
   Database, 
   ArrowUpRight, 
-  Settings2 
+  Settings2,
+  Building2
 } from 'lucide-react';
 import ServerTime from '../../components/ServerTime';
 import { useLanguage } from '../../context/LanguageContext';
@@ -17,7 +18,8 @@ const AdminDashboard: React.FC = () => {
   const cards = [
     { title: t('data_import'), path: '/admin/import', icon: Database, desc: 'Excel orqali talabalar va fanlarni yuklash.' },
     { title: t('matrix_solver'), path: '/admin/matrix', icon: LayoutGrid, desc: 'Avtomatik dars jadvalini shakllantirish.' },
-    { title: t('manual_control'), path: '/admin/management', icon: Users, desc: 'Baza ma\'lumotlarini qo\'lda boshqarish.' },
+    { title: t('people_control'), path: '/admin/management', icon: Users, desc: 'O\'qituvchilar, talabalar, guruhlar va patoklarni boshqarish.' },
+    { title: t('structure_control'), path: '/admin/structure', icon: Building2, desc: 'Fanlar, mavzular, xonalar, fakultetlar, kafedralar va binolar.' },
     { title: t('system_logs'), path: '/admin/logs', icon: Activity, desc: 'Tizim harakatlarini monitoring qilish.' },
     { title: t('settings'), path: '/admin/settings', icon: Settings2, desc: 'Tizim parametrlarini sozlash.' },
   ];

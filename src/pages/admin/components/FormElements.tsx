@@ -15,10 +15,10 @@ export const SelectBox: React.FC<any> = ({ label, options, onChange, labelKey = 
   </div>
 );
 
-export const InputItem: React.FC<any> = ({ label, onChange, type = "text", value }) => (
+export const InputItem: React.FC<any> = ({ label, onChange, type = "text", value, required = true, maxLength, placeholder }) => (
   <div className="space-y-3">
     <label className="text-[10px] font-black text-[var(--text-secondary)] uppercase tracking-widest ml-3">{label}</label>
-    <input type={type} value={value || ""} required onChange={(e) => onChange(e.target.value)} className="w-full bg-[var(--surface-input)] border border-[var(--border-subtle)] p-5 rounded-[22px] outline-none focus:border-cyan-500/50 text-[var(--text-primary)] text-sm font-bold transition-all" />
+    <input type={type} value={value || ""} required={required} maxLength={maxLength} placeholder={placeholder} onChange={(e) => onChange(e.target.value)} className="w-full bg-[var(--surface-input)] border border-[var(--border-subtle)] p-5 rounded-[22px] outline-none focus:border-cyan-500/50 text-[var(--text-primary)] text-sm font-bold transition-all placeholder:text-[var(--text-muted)] placeholder:font-normal" />
   </div>
 );
 

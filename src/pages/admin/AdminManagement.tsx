@@ -1,8 +1,9 @@
 import React, { useState, useMemo, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { 
   Plus, Search, Trash2, Edit3, X, Loader2, Layers, School, BookOpen, 
   GraduationCap, Users, LayoutGrid, Building2, Briefcase, Info, Activity, 
-  TrendingUp, ChevronRight, Hash, Database, FileText
+  TrendingUp, ChevronRight, Hash, Database, FileText, Copy, Check, KeyRound
 } from 'lucide-react';
 import client from '../../api/client';
 
@@ -36,13 +37,20 @@ interface BaseItem {
   lectureHours?: number;
   labHours?: number;
   username?: string;
+  user?: { id?: number; username?: string };
+  status?: boolean;
 }
 
 type TabType = 'teachers' | 'students' | 'groups' | 'subjects' | 'topics' | 'infrastructure' | 'departments' | 'faculties' | 'buildings' | 'patoklar' | 'curriculum';
+export type ManagementSection = 'people' | 'structure';
 
-const AdminManagement: React.FC = () => {
+const PEOPLE_TABS: TabType[] = ['teachers', 'students', 'groups', 'patoklar'];
+const STRUCTURE_TABS: TabType[] = ['curriculum', 'subjects', 'topics', 'infrastructure', 'faculties', 'departments', 'buildings'];
+
+const AdminManagement: React.FC<{ section?: ManagementSection }> = ({ section = 'people' }) => {
   const { t } = useLanguage();
-  const [activeTab, setActiveTab] = useState<TabType>('subjects');
+  const visibleTabs = section === 'people' ? PEOPLE_TABS : STRUCTURE_TABS;
+  const [activeTab, setActiveTab] = useState<TabType>(section === 'people' ? 'teachers' : 'subjects');
   const [list, setList] = useState<BaseItem[]>([]);
   const [loading, setLoading] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -59,10 +67,17 @@ const AdminManagement: React.FC = () => {
   const [departments, setDepartments] = useState<BaseItem[]>([]);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [formData, setFormData] = useState<any>({ subjectIds: [], groupIds: [] });
+  const [generatedCredentials, setGeneratedCredentials] = useState<{
+    fullName: string;
+    studentId: string;
+    username: string;
+    password: string;
+  } | null>(null);
+  const [copiedField, setCopiedField] = useState<string | null>(null);
 
   const tabConfig: Record<TabType, { label: string, icon: any, desc: string, color: string }> = {
     curriculum: { label: t('timetable'), icon: BookOpen, desc: 'Curriculum & Hours', color: 'text-blue-500' },
-    teachers: { label: t('groups').replace('im', ''), icon: Briefcase, desc: 'Academic Staff', color: 'text-cyan-500' },
+    teachers: { label: t('teachers'), icon: Briefcase, desc: 'Academic Staff', color: 'text-cyan-500' },
     students: { label: 'Talabalar', icon: GraduationCap, desc: 'Student Registry', color: 'text-purple-500' },
     groups: { label: t('groups'), icon: Users, desc: 'Class Groups', color: 'text-orange-500' },
     subjects: { label: 'Fanlar', icon: LayoutGrid, desc: 'Subject Catalog', color: 'text-emerald-500' },
@@ -120,6 +135,10 @@ const AdminManagement: React.FC = () => {
     } catch (err) { console.error("Aux Data Error:", err); }
   };
 
+  useEffect(() => {
+    setActiveTab(section === 'people' ? 'teachers' : 'subjects');
+  }, [section]);
+  useEffect(() => { fetchAuxiliaryData(); }, []);
   useEffect(() => { fetchData(); }, [activeTab]);
   useEffect(() => { if (isModalOpen) fetchAuxiliaryData(); }, [isModalOpen]);
 
@@ -133,11 +152,22 @@ const AdminManagement: React.FC = () => {
 
   const handleEdit = (item: BaseItem) => {
     setIsEditMode(true);
-    setEditingId(item.id);
+    setEditingId(activeTab === 'teachers' ? (item.user?.id ?? item.id) : item.id);
     let initialData: any = { ...item };
     if (activeTab === 'teachers') {
-      initialData = { ...item, facultyId: item.faculty?.id, departmentId: item.department?.id, 
-        subjectIds: item.subjects?.map(s => s.id) || [], groupIds: item.groups?.map(g => g.id) || [], password: '' };
+      const facultyName = typeof item.faculty === 'string' ? item.faculty : item.faculty?.name;
+      const departmentName = typeof item.department === 'string' ? item.department : item.department?.name;
+      const matchedFaculty = faculties.find(f => f.name === facultyName || String(f.id) === String(item.faculty?.id));
+      const matchedDept = departments.find(d => d.name === departmentName || String(d.id) === String(item.department?.id));
+      initialData = {
+        ...item,
+        username: item.user?.username || item.username || '',
+        facultyId: matchedFaculty?.id ?? item.faculty?.id ?? '',
+        departmentId: matchedDept?.id ?? item.department?.id ?? '',
+        subjectIds: item.subjects?.map(s => s.id) || [],
+        status: item.status ?? true,
+        password: ''
+      };
     } else if (activeTab === 'students') {
       initialData = { fullName: item.fullName, groupId: (item as any).group?.id, studentId: item.id };
     } else if (activeTab === 'infrastructure') {
@@ -160,9 +190,19 @@ const AdminManagement: React.FC = () => {
       
       let payload: any = { ...formData };
       if (activeTab === 'teachers') {
-        payload = { fullName: formData.fullName, username: formData.username, faculty: formData.facultyId.toString(), 
-          department: formData.departmentId.toString(), subjectIds: formData.subjectIds, groupIds: formData.groupIds };
-        if (!isEditMode) payload.password = formData.password;
+        const facultyName = faculties.find(f => String(f.id) === String(formData.facultyId))?.name
+          || (typeof formData.faculty === 'string' ? formData.faculty : '');
+        const departmentName = departments.find(d => String(d.id) === String(formData.departmentId))?.name
+          || (typeof formData.department === 'string' ? formData.department : '');
+        payload = {
+          fullName: formData.fullName,
+          username: formData.username,
+          faculty: facultyName,
+          department: departmentName,
+          subjectIds: formData.subjectIds || [],
+          status: formData.status ?? true
+        };
+        if (!isEditMode || formData.password) payload.password = formData.password;
       }
 
       if (activeTab === 'students' && !isEditMode) {
@@ -170,9 +210,18 @@ const AdminManagement: React.FC = () => {
         data.append('id', formData.studentId);
         data.append('fullName', formData.fullName);
         data.append('groupId', formData.groupId);
-        if (formData.password) data.append('password', formData.password);
+        if (formData.username?.trim()) data.append('username', formData.username.trim());
+        if (formData.password?.trim()) data.append('password', formData.password.trim().slice(0, 8));
         if (selectedFile) data.append('image', selectedFile);
-        await client.post(url, data, { headers: { 'Content-Type': 'multipart/form-data' } });
+        const res = await client.post(url, data, { headers: { 'Content-Type': 'multipart/form-data' } });
+        if (res.data?.username && res.data?.password) {
+          setGeneratedCredentials({
+            fullName: res.data.fullName || formData.fullName,
+            studentId: res.data.studentId || formData.studentId,
+            username: res.data.username,
+            password: res.data.password
+          });
+        }
       } else if (activeTab === 'topics') {
         const params = new URLSearchParams();
         params.append('title', formData.title);
@@ -189,7 +238,10 @@ const AdminManagement: React.FC = () => {
       }
       setIsModalOpen(false); fetchData();
       setFormData({ subjectIds: [], groupIds: [] });
-    } catch (err: any) { alert("Xatolik!"); } finally { setSubmitting(false); }
+    } catch (err: any) {
+      const msg = err?.response?.data?.message || (typeof err?.response?.data === 'string' ? err.response.data : null) || "Xatolik!";
+      alert(msg);
+    } finally { setSubmitting(false); }
   };
 
   const filteredList = useMemo(() => {
@@ -206,10 +258,20 @@ const AdminManagement: React.FC = () => {
             <Database size={28} />
           </div>
           <div>
-            <h1 className="text-3xl font-black text-[var(--text-primary)] uppercase italic tracking-tighter">{t('manual_control').split(' ')[0]} <span className="text-cyan-500">{t('manual_control').split(' ')[1]}</span></h1>
-            <p className="text-[var(--text-secondary)] font-mono text-[9px] uppercase tracking-[0.3em] flex items-center gap-2">
-              <span className="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-pulse" /> Direct Access Layer
-            </p>
+            <h1 className="text-3xl font-black text-[var(--text-primary)] uppercase italic tracking-tighter">
+              {section === 'people' ? t('people_control') : t('structure_control')}
+            </h1>
+            <div className="flex items-center gap-3 mt-1">
+              <p className="text-[var(--text-secondary)] font-mono text-[9px] uppercase tracking-[0.3em] flex items-center gap-2">
+                <span className="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-pulse" /> Direct Access Layer
+              </p>
+              <Link
+                to={section === 'people' ? '/admin/structure' : '/admin/management'}
+                className="text-[9px] font-black uppercase tracking-wider text-cyan-500 hover:text-cyan-400 underline underline-offset-4"
+              >
+                {section === 'people' ? `${t('structure_control')} →` : `${t('people_control')} →`}
+              </Link>
+            </div>
           </div>
         </div>
 
@@ -240,7 +302,7 @@ const AdminManagement: React.FC = () => {
       <div className="space-y-4">
         <div className="flex overflow-x-auto custom-scrollbar p-1.5 bg-[var(--surface-card)] border border-[var(--border-subtle)] rounded-3xl shadow-md">
           <div className="flex gap-1.5">
-            {(Object.keys(tabConfig) as TabType[]).map((tab) => {
+            {visibleTabs.map((tab) => {
               const Icon = tabConfig[tab].icon;
               const isActive = activeTab === tab;
               return (
@@ -337,10 +399,10 @@ const AdminManagement: React.FC = () => {
                   <div className="mt-5 space-y-3 relative z-10">
                     <div className="p-3 bg-black/10 rounded-xl border border-white/5">
                       <p className="text-[10px] font-bold text-[var(--text-secondary)] truncate">
-                        {activeTab === 'teachers' ? item.department?.name : 
+                        {activeTab === 'teachers' ? ((typeof item.department === 'string' ? item.department : item.department?.name) || (typeof item.faculty === 'string' ? item.faculty : item.faculty?.name) || 'Academic Staff') : 
                          activeTab === 'infrastructure' ? `${item.building?.name} // Cap: ${item.capacity}` : 
                          activeTab === 'curriculum' ? `${item.group?.name} // ${item.hoursPerWeek}h` : 
-                         activeTab === 'students' ? `${item.group?.name || 'Unmapped'}` : 
+                         activeTab === 'students' ? `${item.group?.name || 'Unmapped'}${item.user?.username ? ` // @${item.user.username}` : ''}` : 
                          activeTab === 'topics' ? `Subject: ${item.subject?.name}` : 'System Resource'}
                       </p>
                     </div>
@@ -410,6 +472,61 @@ const AdminManagement: React.FC = () => {
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* 6. Generated Student Credentials Modal */}
+      {generatedCredentials && (
+        <div className="fixed inset-0 z-[220] flex items-center justify-center bg-black/75 backdrop-blur-xl p-4 animate-in fade-in duration-300">
+          <div className="bg-[var(--surface-overlay)] border border-emerald-500/30 w-full max-w-md rounded-[36px] p-8 relative shadow-2xl animate-in zoom-in-95 duration-300">
+            <button onClick={() => setGeneratedCredentials(null)} className="absolute top-6 right-6 text-[var(--text-muted)] hover:text-cyan-500 transition-colors">
+              <X size={24} />
+            </button>
+
+            <div className="flex items-center gap-3 text-emerald-500 mb-3">
+              <KeyRound size={20} />
+              <span className="text-[10px] font-black uppercase tracking-[0.25em]">Talaba Kirish Ma'lumotlari</span>
+            </div>
+            <h3 className="text-2xl font-black uppercase italic text-[var(--text-primary)] mb-1">
+              {generatedCredentials.fullName}
+            </h3>
+            <p className="text-xs text-[var(--text-muted)] mb-6">
+              ID: #{generatedCredentials.studentId} — Ushbu login va parolni talabaga bering.
+            </p>
+
+            <div className="space-y-3">
+              {[
+                { key: 'username', label: 'Username', value: generatedCredentials.username },
+                { key: 'password', label: 'Parol (max 8)', value: generatedCredentials.password }
+              ].map((row) => (
+                <div key={row.key} className="flex items-center justify-between bg-[var(--surface-input)] border border-[var(--border-subtle)] rounded-2xl px-4 py-3">
+                  <div>
+                    <div className="text-[9px] font-black uppercase tracking-widest text-[var(--text-muted)]">{row.label}</div>
+                    <div className="text-sm font-mono font-black text-cyan-400">{row.value}</div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      navigator.clipboard.writeText(row.value);
+                      setCopiedField(row.key);
+                      setTimeout(() => setCopiedField(null), 1500);
+                    }}
+                    className="px-3 py-2 rounded-xl bg-white/5 hover:bg-cyan-500 hover:text-black text-[var(--text-secondary)] transition-all flex items-center gap-1.5 text-[10px] font-black uppercase"
+                  >
+                    {copiedField === row.key ? <><Check size={14} /> Nusxalandi</> : <><Copy size={14} /> Nusxalash</>}
+                  </button>
+                </div>
+              ))}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setGeneratedCredentials(null)}
+              className="w-full mt-6 bg-emerald-500 hover:bg-emerald-400 text-black font-black uppercase italic text-xs py-3.5 rounded-2xl transition-all"
+            >
+              Yopish
+            </button>
           </div>
         </div>
       )}

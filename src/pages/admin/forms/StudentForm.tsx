@@ -12,8 +12,21 @@ export const StudentForm = ({ formData, setFormData, isEditMode, auxiliaryData, 
       
       {!isEditMode && (
         <>
-          <InputItem label="Parol (ixtiyoriy, default: 12345)" value={formData.password}
-            onChange={(v: string) => setFormData({...formData, password: v})} />
+          <InputItem
+            label="Username (ixtiyoriy)"
+            required={false}
+            placeholder="Bo'sh qoldirilsa avtomatik generatsiya qilinadi"
+            value={formData.username}
+            onChange={(v: string) => setFormData({...formData, username: v})}
+          />
+          <InputItem
+            label="Parol (ixtiyoriy, max 8 belgi)"
+            required={false}
+            maxLength={8}
+            placeholder="Bo'sh qoldirilsa 8 belgili parol yaratiladi"
+            value={formData.password}
+            onChange={(v: string) => setFormData({...formData, password: v.slice(0, 8)})}
+          />
           <div className="space-y-3">
             <label className="text-[10px] font-black text-[var(--text-secondary)] uppercase tracking-widest ml-2 italic">
               Talaba Rasmi (ixtiyoriy)
