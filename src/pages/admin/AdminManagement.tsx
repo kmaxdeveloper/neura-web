@@ -268,7 +268,7 @@ const AdminManagement: React.FC<{ section?: ManagementSection }> = ({ section = 
         if (currentData.username?.trim()) data.append('username', currentData.username.trim());
         if (currentData.password?.trim()) data.append('password', currentData.password.trim().slice(0, 8));
         if (selectedFile) data.append('image', selectedFile);
-        const res = await client.post(url, data, { headers: { 'Content-Type': 'multipart/form-data' } });
+        const res = await client.post(url, data);
         if (res.data?.username && res.data?.password) {
           setGeneratedCredentials({
             fullName: res.data.fullName || currentData.fullName,
