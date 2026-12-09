@@ -174,64 +174,129 @@ const AdminManagement: React.FC<{ section?: ManagementSection }> = ({ section = 
       initialData = { ...item, buildingId: item.building?.id };
     } else if (activeTab === 'topics') {
       initialData = { ...item, subjectId: item.subject?.id };
+    } else if (activeTab === 'groups' || activeTab === 'departments') {
+      initialData = { ...item, facultyId: item.faculty?.id };
+    } else if (activeTab === 'subjects') {
+      initialData = { ...item, departmentId: item.department?.id };
+    } else if (activeTab === 'curriculum') {
+      initialData = { ...item, subjectId: item.subject?.id, groupId: item.group?.id };
     }
     setFormData(initialData);
     setIsModalOpen(true);
   };
 
-  const handleSave = async (e?: React.FormEvent) => {
+  const getCrudEndpoints = (tab: TabType, id?: number | string | null) => {
+    const map: Record<TabType, { create: string; update: string; delete: string }> = {
+      teachers: { create: '/api/v1/admin/set-teacher', update: `/api/v1/admin/update-teacher/${id}`, delete: `/api/v1/admin/delete-teacher/${id}` },
+      students: { create: '/api/v1/admin/student/register', update: `/api/v1/admin/update-student/${id}`, delete: `/api/v1/admin/delete-student/${id}` },
+      groups: { create: '/api/v1/admin/set-group', update: `/api/v1/admin/update-group/${id}`, delete: `/api/v1/admin/delete-group/${id}` },
+      patoklar: { create: '/api/v1/admin/patok/create', update: `/api/v1/admin/patok/create`, delete: `/api/v1/admin/patok/delete/${id}` },
+      curriculum: { create: '/api/v1/admin/curriculum', update: `/api/v1/admin/curriculum/${id}`, delete: `/api/v1/admin/curriculum/${id}` },
+      subjects: { create: '/api/v1/admin/set-subject', update: `/api/v1/admin/update-subject/${id}`, delete: `/api/v1/admin/delete-subject/${id}` },
+      topics: { create: '/api/v1/admin/set-topic', update: `/api/v1/admin/update-topic/${id}`, delete: `/api/v1/admin/delete-topic/${id}` },
+      infrastructure: { create: '/api/v1/admin/set-room', update: `/api/v1/admin/update-room/${id}`, delete: `/api/v1/admin/delete-room/${id}` },
+      faculties: { create: '/api/v1/admin/set-faculty', update: `/api/v1/admin/update-faculty/${id}`, delete: `/api/v1/admin/delete-faculty/${id}` },
+      departments: { create: '/api/v1/admin/set-depart', update: `/api/v1/admin/update-depart/${id}`, delete: `/api/v1/admin/delete-depart/${id}` },
+      buildings: { create: '/api/v1/admin/set-building', update: `/api/v1/admin/update-building/${id}`, delete: `/api/v1/admin/delete-building/${id}` },
+    };
+    return map[tab];
+  };
+
+  const handleSave = async (e?: React.FormEvent, overrideData?: any) => {
     if (e && e.preventDefault) e.preventDefault();
+    const currentData = overrideData || formData;
     setSubmitting(true);
     try {
       const method = isEditMode ? 'put' : 'post';
-      let url = isEditMode 
-        ? (activeTab === 'students' ? `/api/v1/admin/update-student/${editingId}` : `/api/v1/admin/update-${activeTab.replace(/s$/, '')}/${editingId}`)
-        : (activeTab === 'students' ? '/api/v1/admin/student/register' : `/api/v1/admin/set-${activeTab.replace(/s$/, '')}`);
+      const endpoints = getCrudEndpoints(activeTab, editingId);
+      const url = isEditMode ? endpoints.update : endpoints.create;
       
-      let payload: any = { ...formData };
+      let payload: any = { ...currentData };
       if (activeTab === 'teachers') {
-        const facultyName = faculties.find(f => String(f.id) === String(formData.facultyId))?.name
-          || (typeof formData.faculty === 'string' ? formData.faculty : '');
-        const departmentName = departments.find(d => String(d.id) === String(formData.departmentId))?.name
-          || (typeof formData.department === 'string' ? formData.department : '');
+        const facultyName = faculties.find(f => String(f.id) === String(currentData.facultyId))?.name
+          || (typeof currentData.faculty === 'string' ? currentData.faculty : '');
+        const departmentName = departments.find(d => String(d.id) === String(currentData.departmentId))?.name
+          || (typeof currentData.department === 'string' ? currentData.department : '');
         payload = {
-          fullName: formData.fullName,
-          username: formData.username,
+          fullName: currentData.fullName,
+          username: currentData.username,
           faculty: facultyName,
           department: departmentName,
-          subjectIds: formData.subjectIds || [],
-          status: formData.status ?? true
+          subjectIds: currentData.subjectIds || [],
+          status: currentData.status ?? true
         };
-        if (!isEditMode || formData.password) payload.password = formData.password;
+        if (!isEditMode || currentData.password) payload.password = currentData.password;
+      } else if (activeTab === 'infrastructure') {
+        payload = {
+          roomNumber: currentData.roomNumber || currentData.name,
+          capacity: Number(currentData.capacity || 0),
+          building: currentData.buildingId ? { id: Number(currentData.buildingId) } : undefined
+        };
+      } else if (activeTab === 'groups') {
+        payload = {
+          name: currentData.name,
+          course: Number(currentData.course || 1),
+          faculty: currentData.facultyId ? { id: Number(currentData.facultyId) } : undefined
+        };
+      } else if (activeTab === 'subjects') {
+        payload = {
+          name: currentData.name,
+          code: currentData.code,
+          lectureHours: Number(currentData.lectureHours || 0),
+          labHours: Number(currentData.labHours || 0),
+          department: currentData.departmentId ? { id: Number(currentData.departmentId) } : undefined
+        };
+      } else if (activeTab === 'curriculum') {
+        payload = {
+          subject: currentData.subjectId ? { id: Number(currentData.subjectId) } : undefined,
+          group: currentData.groupId ? { id: Number(currentData.groupId) } : undefined,
+          hoursPerWeek: Number(currentData.hoursPerWeek || 0),
+          semester: Number(currentData.semester || 1)
+        };
+      } else if (activeTab === 'patoklar') {
+        payload = {
+          name: currentData.name,
+          groupIds: currentData.groupIds || []
+        };
       }
 
       if (activeTab === 'students' && !isEditMode) {
         const data = new FormData();
-        data.append('id', formData.studentId);
-        data.append('fullName', formData.fullName);
-        data.append('groupId', formData.groupId);
-        if (formData.username?.trim()) data.append('username', formData.username.trim());
-        if (formData.password?.trim()) data.append('password', formData.password.trim().slice(0, 8));
+        data.append('id', currentData.studentId);
+        data.append('fullName', currentData.fullName);
+        data.append('groupId', currentData.groupId);
+        if (currentData.username?.trim()) data.append('username', currentData.username.trim());
+        if (currentData.password?.trim()) data.append('password', currentData.password.trim().slice(0, 8));
         if (selectedFile) data.append('image', selectedFile);
         const res = await client.post(url, data, { headers: { 'Content-Type': 'multipart/form-data' } });
         if (res.data?.username && res.data?.password) {
           setGeneratedCredentials({
-            fullName: res.data.fullName || formData.fullName,
-            studentId: res.data.studentId || formData.studentId,
+            fullName: res.data.fullName || currentData.fullName,
+            studentId: res.data.studentId || currentData.studentId,
             username: res.data.username,
             password: res.data.password
           });
         }
+      } else if (activeTab === 'students' && isEditMode) {
+        const params = new URLSearchParams();
+        params.append('fullName', currentData.fullName);
+        params.append('groupId', String(currentData.groupId));
+        await client.put(url, null, { params });
+      } else if (activeTab === 'departments' && !isEditMode) {
+        const params = new URLSearchParams();
+        params.append('name', currentData.name);
+        params.append('facultyId', String(currentData.facultyId || faculties[0]?.id || ''));
+        await client.post(url, null, { params });
       } else if (activeTab === 'topics') {
         const params = new URLSearchParams();
-        params.append('title', formData.title);
-        params.append('description', formData.description || '');
-        if (!isEditMode) params.append('subjectId', formData.subjectId);
+        params.append('title', currentData.title);
+        params.append('description', currentData.description || '');
+        if (!isEditMode) params.append('subjectId', currentData.subjectId);
         
         await client({
            method: isEditMode ? 'put' : 'post',
-           url: isEditMode ? `/api/v1/admin/update-topic/${editingId}` : `/api/v1/admin/set-topic`,
-           params: params
+           url,
+           params
         });
       } else {
         await (client as any)[method](url, payload);
@@ -334,8 +399,10 @@ const AdminManagement: React.FC<{ section?: ManagementSection }> = ({ section = 
                 className="w-full bg-[var(--surface-card)] p-4 pl-12 rounded-2xl outline-none focus:bg-cyan-500/[0.02] text-sm font-black italic tracking-tight transition-all placeholder-[var(--text-muted)] text-cyan-500"
                 onKeyDown={(e) => {
                   if (e.key === 'Enter' && e.currentTarget.value.trim()) {
-                    setFormData({ name: e.currentTarget.value });
-                    handleSave();
+                    const val = e.currentTarget.value.trim();
+                    setIsEditMode(false);
+                    setEditingId(null);
+                    handleSave(undefined, { name: val, facultyId: faculties[0]?.id, course: 1, groupIds: [] });
                     e.currentTarget.value = "";
                   }
                 }}
@@ -423,7 +490,7 @@ const AdminManagement: React.FC<{ section?: ManagementSection }> = ({ section = 
                     <button 
                       onClick={() => {
                         if (window.confirm("Haqiqatdan ham o'chirmoqchimisiz?")) {
-                          client.delete(`/api/v1/admin/delete-${activeTab.replace(/s$/, '')}/${item.id}`)
+                          client.delete(getCrudEndpoints(activeTab, item.id).delete)
                             .then(() => fetchData())
                             .catch(() => alert("O'chirishda xatolik!"));
                         }
