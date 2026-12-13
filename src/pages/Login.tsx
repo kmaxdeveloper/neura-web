@@ -28,18 +28,15 @@ const Login: React.FC = () => {
       password: password 
     });
     
-    // 1. Destructuring va Type Casting (Turlarni aniqlash)
-    // serverUsername deb alias berdik, shunda yuqoridagi state bilan to'qnashmaydi
-    const { token, role, username: serverUsername } = res.data as { 
+    const { token, role, roles, username: serverUsername } = res.data as { 
       token: string; 
       role: string; 
+      roles?: string[];
       username: string 
     }; 
 
     if (token && auth) {
-      // 2. MUHIM: Endi uchinchi argument sifatida butun res.data emas, 
-      // aynan string bo'lgan serverUsername yuboriladi.
-      auth.login(token, role, serverUsername); 
+      auth.login(token, role, serverUsername, roles); 
       
       console.log("Muvaffaqiyatli kirildi! Rol:", role);
       navigate('/', { replace: true }); 

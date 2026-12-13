@@ -27,8 +27,9 @@ const ProtectedRoute = ({ children, allowedRoles }: ProtectedRouteProps) => {
         return <Navigate to="/login" replace />;
     }
 
-    // 3. Foydalanuvchi roli ruxsat berilganlar ro'yxatida bormi?
-    const hasAccess = allowedRoles.includes(user.role);
+    // 3. Foydalanuvchi rollaridan birortasi ruxsat berilganlar ro'yxatida bormi?
+    const userRoles = user.roles?.length ? user.roles : [user.role];
+    const hasAccess = userRoles.some((r) => allowedRoles.includes(r));
 
     if (!hasAccess) {
         // Ruxsati bo'lmasa, uni o'zining asosiy dashboardiga qaytarib yuboramiz

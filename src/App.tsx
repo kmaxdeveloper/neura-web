@@ -40,11 +40,11 @@ import NotificationsPage from './pages/lms/NotificationsPage';
 import StudentDashboard from './pages/student/StudentDashboard';
 import StudentAttendance from './pages/student/StudentAttendance';
 
-const ROLES = {
-  ADMIN: 'ROLE_ADMIN',
-  TEACHER: 'ROLE_TEACHER',
-  STUDENT: 'ROLE_STUDENT'
-} as const;
+// Academic Workflow & Verification Pages
+import PublicVerifyPage from './pages/academic/PublicVerifyPage';
+import AcademicWorkflowPage from './pages/academic/AcademicWorkflowPage';
+import AcademicAdminPage from './pages/academic/AcademicAdminPage';
+import { ROLES, ACADEMIC_STAFF_ROLES } from './constants/roles';
 
 // --- HELPERS ---
 
@@ -63,6 +63,7 @@ const RootRedirect = () => {
   if (role === ROLES.ADMIN) return <Navigate to="/admin/dashboard" replace />;
   if (role === ROLES.TEACHER) return <Navigate to="/teacher/dashboard" replace />;
   if (role === ROLES.STUDENT) return <Navigate to="/student/dashboard" replace />;
+  if (ACADEMIC_STAFF_ROLES.includes(role)) return <Navigate to="/academic/documents" replace />;
   
   return <Navigate to="/login" replace />;
 };
@@ -72,8 +73,10 @@ const RootRedirect = () => {
 function AppContent() {
   return (
     <Routes>
-      {/* Ochiq route */}
+      {/* Ochiq route'lar */}
       <Route path="/login" element={<Login />} />
+      <Route path="/verify" element={<PublicVerifyPage />} />
+      <Route path="/verify/:code" element={<PublicVerifyPage />} />
 
       {/* 🛠 ADMIN ROUTES (Cyan Theme) */}
       <Route path="/admin/*" element={
@@ -92,6 +95,8 @@ function AppContent() {
               <Route path="profile" element={<AdminProfile />} />
               <Route path="leaderboard" element={<Leaderboard />} />
               <Route path="notifications" element={<NotificationsPage />} />
+              <Route path="academic" element={<AcademicWorkflowPage />} />
+              <Route path="academic-roles" element={<AcademicAdminPage />} />
             </Routes>
           </AdminLayout>
         </ProtectedRoute>
@@ -112,6 +117,7 @@ function AppContent() {
               <Route path="notifications" element={<NotificationsPage />} />
               <Route path="profile" element={<TeacherProfile />} />
               <Route path="leaderboard" element={<Leaderboard />} />
+              <Route path="academic" element={<AcademicWorkflowPage />} />
             </Routes>
           </TeacherLayout>
         </ProtectedRoute>
@@ -134,6 +140,19 @@ function AppContent() {
               <Route path="arcade" element={<Arcade />} />
             </Routes>
           </StudentLayout>
+        </ProtectedRoute>
+      } />
+
+      {/* 🏛️ ACADEMIC STAFF ROUTES (Kafedra mudiri, Dekan, O'quv bo'limi, Prorektor, Rektor) */}
+      <Route path="/academic/*" element={
+        <ProtectedRoute allowedRoles={ACADEMIC_STAFF_ROLES}>
+          <AdminLayout>
+            <Routes>
+              <Route index element={<Navigate to="documents" replace />} />
+              <Route path="documents" element={<AcademicWorkflowPage />} />
+              <Route path="roles" element={<AcademicAdminPage />} />
+            </Routes>
+          </AdminLayout>
         </ProtectedRoute>
       } />
 

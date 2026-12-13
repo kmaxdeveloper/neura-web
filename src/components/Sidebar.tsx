@@ -16,7 +16,9 @@ import {
   Trophy,
   Gamepad2,
   BookOpen,
-  Bell
+  Bell,
+  FileCheck2,
+  UserCog
 } from 'lucide-react';
 import ThemeToggle from './ThemeToggle';
 import LanguageSwitcher from './LanguageSwitcher';
@@ -52,9 +54,16 @@ const Sidebar: React.FC<SidebarProps> = ({ onMobileClose }) => {
 
   const theme = getRoleTheme();
 
-  const menuConfig = {
+  const academicStaffMenu = [
+    { name: "Akademik Hujjatlar", icon: <FileCheck2 size={20}/>, path: '/academic/documents' },
+    { name: "Rollar & GPA", icon: <UserCog size={20}/>, path: '/academic/roles' },
+  ];
+
+  const menuConfig: Record<string, { name: string; icon: React.ReactNode; path: string }[]> = {
     [ROLES.ADMIN]: [
       { name: t('dashboard'), icon: <LayoutDashboard size={20}/>, path: '/admin/dashboard' },
+      { name: "Akademik Hujjatlar", icon: <FileCheck2 size={20}/>, path: '/admin/academic' },
+      { name: "Rollar & GPA", icon: <UserCog size={20}/>, path: '/admin/academic-roles' },
       { name: t('logs'), icon: <Shield size={20}/>, path: '/admin/logs' },
       { name: "Leaderboard", icon: <Trophy size={20}/>, path: '/admin/leaderboard' },
       { name: "Bildirishnomalar", icon: <Bell size={20}/>, path: '/admin/notifications' },
@@ -64,6 +73,7 @@ const Sidebar: React.FC<SidebarProps> = ({ onMobileClose }) => {
       { name: t('dashboard'), icon: <LayoutDashboard size={20}/>, path: '/teacher/dashboard' },
       { name: t('schedule'), icon: <CalendarRange size={20}/>, path: '/teacher/schedule' },
       { name: t('groups'), icon: <Users size={20}/>, path: '/teacher/groups' },
+      { name: "Akademik Hujjatlar", icon: <FileCheck2 size={20}/>, path: '/teacher/academic' },
       { name: "LMS", icon: <BookOpen size={20}/>, path: '/teacher/lms' },
       { name: "Bildirishnomalar", icon: <Bell size={20}/>, path: '/teacher/notifications' },
       { name: t('mizan'), icon: <BrainCircuit size={20}/>, path: '/teacher/mizan' },
@@ -80,7 +90,7 @@ const Sidebar: React.FC<SidebarProps> = ({ onMobileClose }) => {
     ]
   };
 
-  const currentMenuItems = user?.role ? (menuConfig[user.role as keyof typeof menuConfig] || []) : [];
+  const currentMenuItems = user?.role ? (menuConfig[user.role] || academicStaffMenu) : [];
   const displayName = String(user?.fullName || user?.username || "Admin");
 
   return (

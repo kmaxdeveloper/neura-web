@@ -1,15 +1,15 @@
 import { createContext, useState, useEffect, type ReactNode } from 'react';
 
-// 1. User interfeysi
 interface User {
     token: string;
     role: string;
+    roles: string[];
     username: string;
 }
 
 interface AuthContextType {
     user: User | null;
-    login: (token: string, role: string, username: string) => void;
+    login: (token: string, role: string, username: string, roles?: string[]) => void;
     logout: () => void;
     loading: boolean;
 }
@@ -26,18 +26,32 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
                 const token = localStorage.getItem('token');
                 const role = localStorage.getItem('role');
                 const username = localStorage.getItem('username');
+                const storedRoles = localStorage.getItem('roles');
 
-                // Faqat hamma ma'lumot bor bo'lsa user'ni o'rnatamiz
                 if (token && role && username) {
-                    setUser({ 
-                        token: token.trim(), 
-                        role: role.trim(), 
-                        username: username.trim() 
+                    const cleanRole = role.trim();
+                    let parsedRoles: string[] = [cleanRole];
+                    if (storedRoles) {
+                        try {
+                            const arr = JSON.parse(storedRoles);
+                            if (Array.isArray(arr) && arr.length > 0) {
+                                parsedRoles = arr;
+                            }
+                        } catch {
+                            parsedRoles = [cleanRole];
+                        }
+                    }
+
+                    setUser({
+                        token: token.trim(),
+                        role: cleanRole,
+                        roles: parsedRoles,
+                        username: username.trim()
                     });
                 }
             } catch (error) {
                 console.error("Auth initialization error:", error);
-                localStorage.clear(); // Xato bo'lsa tozalab tashlaymiz
+                localStorage.clear();
             } finally {
                 setLoading(false);
             }
@@ -46,22 +60,24 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         initAuth();
     }, []);
 
-    const login = (token: string, role: string, username: string) => {
-        // Ma'lumotlarni xavfsiz holatga keltiramiz
+    const login = (token: string, role: string, username: string, roles?: string[]) => {
         const cleanToken = token.trim();
         const cleanRole = role.trim();
         const cleanUsername = username.trim();
+        const cleanRoles = roles && roles.length > 0
+            ? Array.from(new Set(roles.map(r => r.trim())))
+            : [cleanRole];
 
-        // LocalStorage'ga yozish
         localStorage.setItem('token', cleanToken);
         localStorage.setItem('role', cleanRole);
         localStorage.setItem('username', cleanUsername);
+        localStorage.setItem('roles', JSON.stringify(cleanRoles));
 
-        // State'ni yangilash
-        setUser({ 
-            token: cleanToken, 
-            role: cleanRole, 
-            username: cleanUsername 
+        setUser({
+            token: cleanToken,
+            role: cleanRole,
+            roles: cleanRoles,
+            username: cleanUsername
         });
     };
 
@@ -69,6 +85,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         localStorage.removeItem('token');
         localStorage.removeItem('role');
         localStorage.removeItem('username');
+        localStorage.removeItem('roles');
         setUser(null);
     };
 
