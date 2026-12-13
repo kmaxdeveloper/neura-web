@@ -44,6 +44,7 @@ import StudentAttendance from './pages/student/StudentAttendance';
 import PublicVerifyPage from './pages/academic/PublicVerifyPage';
 import AcademicWorkflowPage from './pages/academic/AcademicWorkflowPage';
 import AcademicAdminPage from './pages/academic/AcademicAdminPage';
+import StaffManagementPage from './pages/admin/StaffManagementPage';
 import { ROLES, ACADEMIC_STAFF_ROLES } from './constants/roles';
 
 // --- HELPERS ---
@@ -60,7 +61,7 @@ const RootRedirect = () => {
   if (!auth?.user) return <Navigate to="/login" replace />;
   
   const role = auth.user.role;
-  if (role === ROLES.ADMIN) return <Navigate to="/admin/dashboard" replace />;
+  if (role === ROLES.SUPER_ADMIN || role === ROLES.ADMIN) return <Navigate to="/admin/dashboard" replace />;
   if (role === ROLES.TEACHER) return <Navigate to="/teacher/dashboard" replace />;
   if (role === ROLES.STUDENT) return <Navigate to="/student/dashboard" replace />;
   if (ACADEMIC_STAFF_ROLES.includes(role)) return <Navigate to="/academic/documents" replace />;
@@ -78,9 +79,9 @@ function AppContent() {
       <Route path="/verify" element={<PublicVerifyPage />} />
       <Route path="/verify/:code" element={<PublicVerifyPage />} />
 
-      {/* 🛠 ADMIN ROUTES (Cyan Theme) */}
+      {/* 🛠 ADMIN & SUPER ADMIN ROUTES (Cyan Theme) */}
       <Route path="/admin/*" element={
-        <ProtectedRoute allowedRoles={[ROLES.ADMIN]}>
+        <ProtectedRoute allowedRoles={[ROLES.ADMIN, ROLES.SUPER_ADMIN]}>
           <AdminLayout>
             <Routes>
               <Route index element={<Navigate to="dashboard" replace />} />
@@ -97,6 +98,7 @@ function AppContent() {
               <Route path="notifications" element={<NotificationsPage />} />
               <Route path="academic" element={<AcademicWorkflowPage />} />
               <Route path="academic-roles" element={<AcademicAdminPage />} />
+              <Route path="staff-users" element={<StaffManagementPage />} />
             </Routes>
           </AdminLayout>
         </ProtectedRoute>

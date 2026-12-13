@@ -1,4 +1,5 @@
 export const ROLES = {
+    SUPER_ADMIN: 'ROLE_SUPER_ADMIN',
     ADMIN: 'ROLE_ADMIN',
     TEACHER: 'ROLE_TEACHER',
     STUDENT: 'ROLE_STUDENT',
@@ -12,6 +13,7 @@ export const ROLES = {
 } as const;
 
 export const ACADEMIC_STAFF_ROLES: string[] = [
+    ROLES.SUPER_ADMIN,
     ROLES.ADMIN,
     ROLES.TEACHER,
     ROLES.DECAN,
@@ -24,6 +26,7 @@ export const ACADEMIC_STAFF_ROLES: string[] = [
 ];
 
 export const ROLE_LABELS: Record<string, string> = {
+    ROLE_SUPER_ADMIN: 'Super Administrator',
     ROLE_ADMIN: 'Administrator',
     ROLE_TEACHER: "O'qituvchi",
     ROLE_STUDENT: 'Talaba',

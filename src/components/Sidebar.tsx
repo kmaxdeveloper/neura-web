@@ -41,6 +41,7 @@ const Sidebar: React.FC<SidebarProps> = ({ onMobileClose }) => {
   const getRoleTheme = () => {
     const role = user?.role;
     switch(role) {
+      case ROLES.SUPER_ADMIN:
       case ROLES.ADMIN: 
         return { color: 'text-cyan-400', bg: 'bg-cyan-500', shadow: 'shadow-cyan-500/20', border: 'border-cyan-500/20' };
       case ROLES.TEACHER: 
@@ -60,8 +61,17 @@ const Sidebar: React.FC<SidebarProps> = ({ onMobileClose }) => {
   ];
 
   const menuConfig: Record<string, { name: string; icon: React.ReactNode; path: string }[]> = {
+    [ROLES.SUPER_ADMIN]: [
+      { name: t('dashboard'), icon: <LayoutDashboard size={20}/>, path: '/admin/dashboard' },
+      { name: "Admin & Xodimlar", icon: <Users size={20}/>, path: '/admin/staff-users' },
+      { name: "Akademik Hujjatlar", icon: <FileCheck2 size={20}/>, path: '/admin/academic' },
+      { name: "Rollar & GPA", icon: <UserCog size={20}/>, path: '/admin/academic-roles' },
+      { name: t('logs'), icon: <Shield size={20}/>, path: '/admin/logs' },
+      { name: t('settings'), icon: <Settings2 size={20}/>, path: '/admin/settings' },
+    ],
     [ROLES.ADMIN]: [
       { name: t('dashboard'), icon: <LayoutDashboard size={20}/>, path: '/admin/dashboard' },
+      { name: "Xodimlar", icon: <Users size={20}/>, path: '/admin/staff-users' },
       { name: "Akademik Hujjatlar", icon: <FileCheck2 size={20}/>, path: '/admin/academic' },
       { name: "Rollar & GPA", icon: <UserCog size={20}/>, path: '/admin/academic-roles' },
       { name: t('logs'), icon: <Shield size={20}/>, path: '/admin/logs' },
